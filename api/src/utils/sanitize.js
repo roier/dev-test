@@ -65,10 +65,10 @@ export function validateProfileUpdate(body) {
     if (
       typeof body.age !== 'number' ||
       !Number.isFinite(body.age) ||
-      body.age < 1 ||
-      body.age > 120
+      body.age < 18 ||
+      body.age > 100
     ) {
-      errors.push('age must be a number between 1 and 120');
+      errors.push('age must be a number between 18 and 100');
     } else {
       updates.age = Math.trunc(body.age);
     }
@@ -102,7 +102,16 @@ export function validateProfileUpdate(body) {
     if (typeof body.phone !== 'string') {
       errors.push('phone must be a string');
     } else {
-      updates.phone = body.phone.trim();
+      const trimmedPhone = body.phone.trim();
+      const digits = trimmedPhone.replace(/\D/g, '');
+      if (
+        trimmedPhone.length > 0 &&
+        (!/^[+\d\s().-]+$/.test(trimmedPhone) || digits.length < 7 || digits.length > 15)
+      ) {
+        errors.push('phone must be a valid phone number (7-15 digits)');
+      } else {
+        updates.phone = trimmedPhone;
+      }
     }
   }
 

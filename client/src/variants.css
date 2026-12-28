@@ -1,0 +1,1619 @@
+/* ==========================================================================
+   SMART PUMP — BAYER ZINE (Print-Digital Dithered Editorial)
+   Definitive theme: Bayer 4x4 ordered dither, Instrument Serif + Inter Tight
+   + IBM Plex Mono, crisp 1px ink hairlines, and dithered password reveal.
+   ========================================================================== */
+
+.ac-app[data-variant='bayer'] {
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --sp-surface: #f6f5f0;
+  --sp-ink: #0f141e;
+  --sp-muted: #525866;
+  --sp-line: #0f141e;
+  --sp-line-subtle: rgba(15, 20, 30, 0.18);
+  --sp-blue: #1652f0;
+  background: #f6f5f0;
+  color: #0f141e;
+  padding-bottom: 0;
+}
+
+.ac-app[data-variant='bayer'] .ac-mesh {
+  display: none;
+}
+
+/* --- Full-Bleed Split-screen 55/45 Login Layout --- */
+.vs-bayer-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.vs-bayer-art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px 36px 36px;
+  min-height: 420px;
+}
+
+.vs-bayer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0.92;
+}
+
+.vs-bayer-art__top,
+.vs-bayer-art__bottom {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vs-bayer-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #f6f5f0;
+  border: 1px solid #0f141e;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #0f141e;
+}
+
+.vs-bayer-headline {
+  margin: 0;
+  padding: 16px 20px;
+  background: rgba(246, 245, 240, 0.94);
+  border: none;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.2vw, 3.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-login-page {
+  padding: 0;
+  display: block;
+}
+
+.ac-app[data-variant='bayer'] .vs-bayer-form-col {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 36px 128px;
+}
+
+.ac-app[data-variant='bayer'] .ac-login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 390px;
+  padding: 0;
+}
+
+.bz-login-form {
+  position: relative;
+}
+
+/* Editorial Colophon anchored at bottom of right login column */
+.bz-login-colophon {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 22px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 20, 30, 0.14);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #525866;
+}
+
+.bz-login-colophon__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0f141e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Inverted Bayer 4x4 micro-dot trail on the light paper side */
+.vs-paper-spotlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.ac-app[data-variant='bayer'] .ac-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* --- Floating Zero-CLS Notices (401 & 403 V2 Crimson Bayer Dither) --- */
+.bz-floating-notice {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  right: 0;
+  z-index: 12;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-floating-notice--open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.bz-inactive__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  color: #c81e1e;
+}
+
+.bz-inactive__copy {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #3f1d1d;
+}
+
+.bz-inactive-dither-strip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.bz-inactive--v2 {
+  background: #fff8f8;
+  border: 1px solid #c81e1e;
+  box-shadow: 4px 4px 0 rgba(15, 20, 30, 0.12);
+  overflow: hidden;
+}
+
+.bz-inactive-v2__strip {
+  height: 18px;
+  border-bottom: 1px solid #c81e1e;
+}
+
+.bz-inactive-v2__body {
+  padding: 12px 14px;
+}
+
+.bz-inactive-v2__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bz-inactive-v2__close {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1;
+  color: #9b1c1c;
+  cursor: pointer;
+}
+
+.bz-inactive-v2__close:hover {
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-status-chip {
+  border-radius: 0;
+  border: 1px solid #0f141e;
+  background: transparent;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-label {
+  transition: color 0.16s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-field:focus-within .ac-label {
+  color: #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-mini > span,
+.ac-app[data-variant='bayer'] .ac-mini__head label {
+  transition: color 0.16s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-mini:focus-within > span,
+.ac-app[data-variant='bayer'] .ac-mini:focus-within .ac-mini__head label {
+  color: #1652f0;
+}
+
+/* --- Crisp Editorial Bottom-Border Inputs (Opaque surface + clear hover state) --- */
+.ac-app[data-variant='bayer'] .ac-input-wrap {
+  position: relative;
+  background: #f6f5f0;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.32);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-input-wrap:hover {
+  background: #ffffff;
+  border-bottom-color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-input-wrap:focus-within {
+  background: #ffffff;
+}
+
+.ac-app[data-variant='bayer'] .ac-input {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 11px 8px 10px 8px;
+  color: #0f141e;
+  font-size: 14.5px;
+  letter-spacing: -0.005em;
+  transition: color 0.16s ease, opacity 0.14s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-input:focus {
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Expanding 2px cobalt ink rule on focus */
+.bz-input-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #1652f0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ac-app[data-variant='bayer'] .ac-input-wrap:focus-within .bz-input-rule {
+  transform: scaleX(1);
+}
+
+/* Per-character Custom Password Mask & Dither/Glitch Scramble */
+.ac-app[data-variant='bayer'] .ac-input--password {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.ac-app[data-variant='bayer'] .ac-input--masked {
+  color: transparent;
+  caret-color: #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-input--masked::selection {
+  background: rgba(22, 82, 240, 0.16);
+  color: transparent;
+}
+
+.bz-pw-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 11px 8px 10px 8px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  line-height: normal;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.bz-pw-char {
+  display: inline-block;
+  transition: color 0.08s ease;
+}
+
+.bz-pw-char--masked {
+  color: #0f141e;
+}
+
+.bz-pw-char--plain {
+  color: #0f141e;
+}
+
+.bz-pw-char--glitch {
+  color: #1652f0;
+}
+
+/* Custom Editorial Validation Tooltip (crimson error tone) */
+.ac-app[data-variant='bayer'] .ac-input-wrap--invalid {
+  border-bottom-color: #c81e1e;
+}
+
+.ac-app[data-variant='bayer'] .ac-input-wrap--invalid .bz-input-rule {
+  background: #c81e1e;
+  transform: scaleX(1);
+}
+
+.bz-tooltip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 7px);
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #c81e1e;
+  color: #fffaf9;
+  border: 1px solid #9b1c1c;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 3px 3px 0 rgba(15, 20, 30, 0.18);
+}
+
+.bz-tooltip--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bz-tooltip__caret {
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  width: 8px;
+  height: 8px;
+  background: #c81e1e;
+  border-left: 1px solid #9b1c1c;
+  border-top: 1px solid #9b1c1c;
+  transform: rotate(45deg);
+}
+
+/* --- Remember Me Dither Checkbox --- */
+.bz-remember-row {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.bz-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bz-check__box {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #0f141e;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+/* Subtle Bayer checkerboard hover preview when unchecked */
+.bz-check:not(.bz-check--checked):hover .bz-check__box {
+  border-color: #1652f0;
+  background-image: radial-gradient(rgba(22, 82, 240, 0.35) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+.bz-check:has(input:focus-visible) .bz-check__box {
+  outline: 2px solid #1652f0;
+  outline-offset: 2px;
+}
+
+.bz-check--checked .bz-check__box {
+  border-color: #1652f0;
+}
+
+.bz-check__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.bz-check__tick {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  color: #f6f5f0;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.16s ease 0.08s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.bz-check--checked .bz-check__tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bz-check__label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--sp-muted);
+  transition: color 0.16s ease;
+}
+
+.bz-check:hover .bz-check__label,
+.bz-check--checked .bz-check__label {
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-inline-toggle {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1652f0;
+  background: #f6f5f0;
+  border: 1px solid transparent;
+  padding: 3px 7px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-inline-toggle:hover {
+  background: #ffffff;
+  border-color: rgba(15, 20, 30, 0.28);
+  color: #0f141e;
+  text-decoration: none;
+}
+
+.ac-app[data-variant='bayer'] .ac-inline-toggle:active {
+  transform: translateY(1px);
+}
+
+/* Inline Editor Inputs (Profile) — Exact shared height so Age & Eye Color align 1:1 */
+.ac-app[data-variant='bayer'] .ac-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ac-app[data-variant='bayer'] .ac-mini > span,
+.ac-app[data-variant='bayer'] .ac-mini__head {
+  min-height: 16px;
+  line-height: 16px;
+}
+
+.ac-app[data-variant='bayer'] .ac-mini input {
+  height: 36px;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.3);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 2px;
+  line-height: 35px;
+  box-shadow: inset 0 0 0 0 transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-mini input:focus {
+  outline: none;
+  border-bottom-color: #1652f0;
+  box-shadow: inset 0 -1px 0 0 #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-age-stepper {
+  height: 36px;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.3);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 0 transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ac-app[data-variant='bayer'] .ac-age-stepper:focus-within {
+  background: transparent;
+  border-bottom-color: #1652f0;
+  box-shadow: inset 0 -1px 0 0 #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-age-stepper .ac-age-stepper__input,
+.ac-app[data-variant='bayer'] .ac-age-stepper .ac-age-stepper__input:focus {
+  height: 100%;
+  border: none;
+  border-bottom: none;
+  box-shadow: none;
+  padding: 0 8px 0 2px;
+  line-height: 35px;
+  background: transparent;
+}
+
+.ac-app[data-variant='bayer'] .ac-age-stepper__controls {
+  height: 100%;
+  border-left: none;
+  background: transparent;
+}
+
+.ac-app[data-variant='bayer'] .ac-age-stepper__btn {
+  height: 50%;
+  border-radius: 0;
+  background: transparent;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-age-stepper__btn:hover:not(:disabled) {
+  background: #0f141e;
+  color: #f6f5f0;
+}
+
+/* Split Phone Country Code + Local Number (exact 36px height match) */
+.ac-app[data-variant='bayer'] .bz-phone-group {
+  display: flex;
+  align-items: stretch;
+  height: 36px;
+  box-sizing: border-box;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.3);
+  box-shadow: inset 0 0 0 0 transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ac-app[data-variant='bayer'] .bz-phone-group:focus-within {
+  border-bottom-color: #1652f0;
+  box-shadow: inset 0 -1px 0 0 #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .bz-phone-group__code {
+  flex-shrink: 0;
+  height: 100%;
+  border: none;
+  border-right: 1px solid rgba(15, 20, 30, 0.16);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 6px 0 0;
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #0f141e;
+  cursor: pointer;
+}
+
+.ac-app[data-variant='bayer'] .bz-phone-group__code:focus {
+  outline: none;
+  color: #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .bz-phone-group .bz-phone-group__input,
+.ac-app[data-variant='bayer'] .bz-phone-group .bz-phone-group__input:focus {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  border-bottom: none;
+  box-shadow: none;
+  padding: 0 2px;
+  background: transparent;
+}
+
+/* --- Sharp Print Buttons --- */
+.ac-app[data-variant='bayer'] .ac-btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.ac-app[data-variant='bayer'] .ac-action-row .ac-btn {
+  padding-inline: 14px;
+}
+
+.ac-app[data-variant='bayer'] .ac-refresh-btn:disabled {
+  opacity: 0.42;
+  color: #525866;
+  cursor: not-allowed;
+  text-decoration: none;
+  pointer-events: none;
+}
+
+.ac-app[data-variant='bayer'] .ac-btn--primary {
+  background: #1652f0;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.ac-app[data-variant='bayer'] .ac-btn--primary:hover {
+  background: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-btn--ink {
+  background: #0f141e;
+  color: #f6f5f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-btn--soft,
+.ac-app[data-variant='bayer'] .ac-btn--ghost {
+  background: transparent;
+  border: 1px solid #0f141e;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-btn--soft:hover,
+.ac-app[data-variant='bayer'] .ac-btn--ghost:hover {
+  background: #0f141e;
+  color: #f6f5f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-status-chip[data-phase='error'] {
+  border-color: #c81e1e;
+  background: #fdf2f2;
+  color: #9b1c1c;
+}
+
+.ac-app[data-variant='bayer'] .ac-alert {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.ac-app[data-variant='bayer'] .ac-alert--error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fdf2f2;
+  border: 1px solid rgba(200, 30, 30, 0.42);
+  border-left: 3px solid #c81e1e;
+  color: #9b1c1c;
+  box-shadow: 3px 3px 0 rgba(200, 30, 30, 0.14);
+}
+
+.ac-alert-collapse.ac-collapse--open {
+  margin-top: 2px;
+}
+
+/* --- Profile Screen (Clean editorial canvas, no top dither banner) --- */
+.ac-app[data-variant='bayer'] .ac-topbar {
+  background: #f6f5f0;
+  border-bottom: 1px solid #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-topbar__name {
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-topbar .ac-btn--sm {
+  padding: 5px 11px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  border-color: rgba(15, 20, 30, 0.32);
+  color: #525866;
+}
+
+.ac-app[data-variant='bayer'] .ac-topbar .ac-btn--sm:hover {
+  border-color: #0f141e;
+  background: #0f141e;
+  color: #f6f5f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-hero__company {
+  margin: 6px 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-hero {
+  position: relative;
+  border-right: none;
+  padding: 28px 34px 28px 16px;
+}
+
+.bz-col-divider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: 0;
+  width: 1px;
+  height: calc(100% - 8px);
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Smooth animated spinner enter/exit slot inside buttons */
+.bz-spinner-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  transform: scale(0.5);
+  overflow: hidden;
+  transition:
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-spinner-slot--in {
+  width: 14px;
+  margin-right: 2px;
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Animated text swap for Refresh <-> Refreshing... & BALANCE <-> SYNC <-> HIDE BALANCE */
+.bz-label-swap {
+  display: inline-flex;
+  align-items: baseline;
+  animation: bz-label-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bz-label-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animated 3-dot ellipsis */
+.bz-dots {
+  display: inline-flex;
+  margin-left: 1px;
+}
+
+.bz-dots__dot {
+  display: inline-block;
+  animation: bz-dot-pulse 1.05s infinite ease-in-out;
+}
+
+.bz-dots__dot:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.bz-dots__dot:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes bz-dot-pulse {
+  0%,
+  20% {
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+  80%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+}
+
+.bz-footer__sim-err {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #525866;
+  opacity: 0.36;
+  cursor: pointer;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.bz-footer__sim-err:hover:not(:disabled) {
+  opacity: 0.95;
+  color: #c81e1e;
+}
+
+.bz-footer__sim-err:disabled {
+  opacity: 0.2;
+  cursor: wait;
+}
+
+/* Eye icon blink on row hover */
+.bz-eye-icon .bz-eye-closed {
+  opacity: 0;
+}
+
+.ac-detail-row:hover .bz-eye-icon .bz-eye-open {
+  animation: bz-eye-blink-open 0.42s steps(1, end) 1;
+}
+
+.ac-detail-row:hover .bz-eye-icon .bz-eye-closed {
+  animation: bz-eye-blink-closed 0.42s steps(1, end) 1;
+}
+
+@keyframes bz-eye-blink-open {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30%,
+  62% {
+    opacity: 0;
+  }
+}
+
+@keyframes bz-eye-blink-closed {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  62% {
+    opacity: 1;
+  }
+}
+
+/* Floating bottom-right Crimson Bayer Dither Error Popup */
+.bz-error-popup {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 45;
+  width: min(calc(100vw - 32px), 360px);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-error-popup--open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.bz-error-popup__actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bz-error-popup__retry {
+  padding: 5px 10px;
+  background: #c81e1e;
+  border: 1px solid #9b1c1c;
+  color: #fffaf9;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.bz-error-popup__retry:hover {
+  background: #0f141e;
+  border-color: #0f141e;
+}
+
+.bz-dither-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.bz-dither-spinner__cell {
+  animation: bz-dither-blink 0.72s steps(2, end) infinite;
+}
+
+@keyframes bz-dither-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.16;
+  }
+}
+
+.ac-app[data-variant='bayer'] .ac-hero__name {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.ac-app[data-variant='bayer'] .ac-balance-collapse .ac-collapse__inner {
+  padding-bottom: 2px;
+}
+
+.ac-app[data-variant='bayer'] .ac-balance-box {
+  border-radius: 0;
+  background: #ffffff;
+  border: 1px solid #0f141e;
+  margin-bottom: 2px;
+}
+
+.ac-app[data-variant='bayer'] .ac-balance-box__amount {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.9rem;
+  color: #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-details-card {
+  padding: 0;
+}
+
+.ac-app[data-variant='bayer'] .ac-details-card__head {
+  padding: 0 0 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.16);
+}
+
+.ac-app[data-variant='bayer'] .ac-details-card__head h2,
+.ac-app[data-variant='bayer'] .ac-edit-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-edit-head {
+  border-bottom: 1px solid rgba(15, 20, 30, 0.14);
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-list {
+  gap: 0;
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-row {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.1);
+  padding: 13px 2px;
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-row:last-child {
+  border-bottom: none;
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-text {
+  gap: 4px;
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #757b88;
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-value {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: #0f141e;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-app[data-variant='bayer'] .ac-detail-icon {
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  color: #1652f0;
+}
+
+.ac-app[data-variant='bayer'] .ac-edit-card {
+  border: 1px solid #0f141e;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.ac-app[data-variant='bayer'] .ac-avatar-frame {
+  border-radius: 0;
+  padding: 0;
+  border: 1px solid #0f141e;
+  background: #f6f5f0;
+  overflow: hidden;
+  position: relative;
+  box-shadow: none;
+}
+
+.ac-app[data-variant='bayer'] .ac-avatar-img {
+  border-radius: 0;
+}
+
+.bz-avatar-dither {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.bz-avatar-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.bz-avatar-initials {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 4px;
+  background: #f6f5f0;
+  border: 1px solid #0f141e;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: #0f141e;
+}
+
+.ac-app[data-variant='bayer'] .ac-profile-main {
+  flex: 1;
+}
+
+/* --- Bayer Zine Footer (Option B: Micro-Dither Strip + Dither Mini Logo + Dither ©) --- */
+.bz-footer {
+  margin-top: auto;
+  width: 100%;
+  background: #f6f5f0;
+  border-top: none;
+}
+
+.bz-footer__strip {
+  display: block;
+  width: 100%;
+  height: 18px;
+  border-bottom: none;
+  image-rendering: pixelated;
+}
+
+.bz-footer__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bz-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bz-footer__logo-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.bz-footer__name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #0f141e;
+}
+
+.bz-footer__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bz-footer__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #0f141e;
+  font-variant-numeric: tabular-nums;
+}
+
+.bz-dither-copy {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* --- Custom Bayer Zine Address Autocomplete (Photon / OSM) --- */
+.bz-addr-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.bz-addr-wrap input {
+  width: 100%;
+}
+
+.bz-addr-menu {
+  position: fixed;
+  z-index: 85;
+  background: #f6f5f0;
+  border: 1px solid #0f141e;
+  box-shadow: 3px 3px 0 rgba(15, 20, 30, 0.14);
+  overflow-x: hidden;
+  overflow-y: auto;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  border-color: transparent;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease;
+  will-change: height, opacity, transform;
+}
+
+.bz-addr-menu--open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  border-color: #0f141e;
+}
+
+.bz-addr-menu__content {
+  display: flex;
+  flex-direction: column;
+}
+
+.bz-addr-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border: none;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.14);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bz-addr-item:last-of-type {
+  border-bottom: none;
+}
+
+.bz-addr-item__primary {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: #0f141e;
+  line-height: 1.25;
+}
+
+.bz-addr-item__secondary {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #525866;
+  line-height: 1.2;
+}
+
+.bz-addr-item--active,
+.bz-addr-item:hover {
+  background: #1652f0;
+}
+
+.bz-addr-item--active .bz-addr-item__primary,
+.bz-addr-item:hover .bz-addr-item__primary,
+.bz-addr-item--active .bz-addr-item__secondary,
+.bz-addr-item:hover .bz-addr-item__secondary {
+  color: #f6f5f0;
+}
+
+.bz-addr-status {
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #525866;
+}
+
+.bz-addr-foot {
+  padding: 4px 10px;
+  border-top: 1px solid rgba(15, 20, 30, 0.16);
+  background: rgba(15, 20, 30, 0.03);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #525866;
+  text-align: right;
+}
+
+/* --- Custom Bayer Zine Searchable Country Code Picker --- */
+.bz-cc-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px 8px 2px;
+  margin-right: 10px;
+  border: none;
+  border-right: 1px solid rgba(15, 20, 30, 0.22);
+  border-radius: 0;
+  background: transparent;
+  color: #0f141e;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.bz-cc-trigger:hover:not(:disabled),
+.bz-cc-trigger--open {
+  color: #1652f0;
+}
+
+.bz-cc-trigger__chevron {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.bz-cc-trigger--open .bz-cc-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+.bz-cc-menu {
+  position: fixed;
+  z-index: 88;
+  background: #f6f5f0;
+  border: 1px solid transparent;
+  box-shadow: 3px 3px 0 rgba(15, 20, 30, 0.14);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s ease;
+  will-change: height, opacity, transform;
+}
+
+.bz-cc-menu--open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  border-color: #0f141e;
+}
+
+.bz-cc-menu__content {
+  display: flex;
+  flex-direction: column;
+  max-height: 252px;
+}
+
+.bz-cc-search-wrap {
+  padding: 8px 10px;
+  border-bottom: 1px solid #0f141e;
+  background: #ffffff;
+}
+
+.bz-cc-search {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #0f141e;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 2px 0;
+}
+
+.bz-cc-search::placeholder {
+  color: #7c828f;
+}
+
+.bz-cc-list {
+  overflow-y: auto;
+  max-height: 210px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bz-cc-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid rgba(15, 20, 30, 0.12);
+  background: transparent;
+  color: #0f141e;
+  text-align: left;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bz-cc-item:last-child {
+  border-bottom: none;
+}
+
+.bz-cc-item__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bz-cc-item__iso {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #525866;
+  min-width: 32px;
+}
+
+.bz-cc-item__name {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bz-cc-item__dial {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1652f0;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bz-cc-item--selected .bz-cc-item__name {
+  font-weight: 700;
+}
+
+.bz-cc-item--active,
+.bz-cc-item:hover {
+  background: #1652f0;
+  color: #f6f5f0;
+}
+
+.bz-cc-item--active .bz-cc-item__iso,
+.bz-cc-item:hover .bz-cc-item__iso,
+.bz-cc-item--active .bz-cc-item__dial,
+.bz-cc-item:hover .bz-cc-item__dial {
+  color: #f6f5f0;
+}
+
+.bz-cc-empty {
+  padding: 12px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #525866;
+  text-align: center;
+}
+
+/* Full-viewport Bayer 4x4 dither view transition curtain */
+.bz-view-dither {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 95;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* --- Local-only Quick Fill Controls (Login) --- */
+.bz-local-fill {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(15, 20, 30, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bz-local-fill__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #525866;
+}
+
+.bz-local-fill__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bz-local-fill__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(15, 20, 30, 0.35);
+  border-radius: 0;
+  background: transparent;
+  color: #0f141e;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.bz-local-fill__btn:hover:not(:disabled) {
+  background: #0f141e;
+  border-color: #0f141e;
+  color: #f6f5f0;
+}
+
+.bz-local-fill__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bz-local-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+}
+
+.bz-local-dot--ok {
+  background: #1652f0;
+}
+
+.bz-local-dot--off {
+  background: #dc2626;
+}
+
+/* --- Mobile Responsive Refinements --- */
+@media (max-width: 860px) {
+  .vs-bayer-split {
+    grid-template-columns: 1fr;
+    border-left: none;
+    border-right: none;
+  }
+  .vs-bayer-art {
+    min-height: 184px;
+    border-right: none;
+    border-bottom: 1px solid #0f141e;
+    padding: 18px 20px;
+    gap: 18px;
+  }
+  .vs-bayer-headline {
+    padding: 12px 14px;
+    font-size: clamp(1.95rem, 8.2vw, 2.5rem);
+  }
+  .ac-app[data-variant='bayer'] .vs-bayer-form-col {
+    padding: 28px 20px 136px;
+  }
+  .bz-login-colophon {
+    left: 20px;
+    right: 20px;
+    bottom: 16px;
+    font-size: 10px;
+  }
+  /* Prevent iOS Safari auto-zoom on input focus without disabling accessibility zoom */
+  .ac-app[data-variant='bayer'] .ac-input,
+  .ac-app[data-variant='bayer'] .ac-input--password,
+  .bz-pw-mask,
+  .ac-app[data-variant='bayer'] .ac-mini input {
+    font-size: 16px;
+  }
+  .ac-app[data-variant='bayer'] .ac-hero {
+    border-right: none;
+    border-bottom: 1px solid rgba(15, 20, 30, 0.14);
+    padding: 20px 0 24px;
+  }
+  .bz-col-divider {
+    display: none;
+  }
+  .ac-app[data-variant='bayer'] .ac-details-col {
+    padding-top: 8px;
+  }
+  .ac-app[data-variant='bayer'] .ac-edit-card {
+    padding: 15px 14px;
+    gap: 11px;
+  }
+  .ac-app[data-variant='bayer'] .ac-edit-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+  }
+  .ac-app[data-variant='bayer'] .ac-mini--span2,
+  .ac-app[data-variant='bayer'] .ac-mini--mobile-full {
+    grid-column: span 2;
+  }
+}

@@ -288,4 +288,50 @@ describe('SMART Pump API', () => {
     const afterLogout = await agent.get('/api/users/me');
     expect(afterLogout.status).toBe(401);
   });
+
+  it('PATCH /api/users/me enforces age 18-100 and valid phone numbers (7-15 digits)', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/auth/login').send({
+      email: 'henderson.briggs@geeknet.net',
+      password: '23derd*334',
+    });
+
+    const underAge = await agent.patch('/api/users/me').send({ age: 17 });
+    expect(underAge.status).toBe(400);
+
+    const overAge = await agent.patch('/api/users/me').send({ age: 101 });
+    expect(overAge.status).toBe(400);
+
+    const shortPhone = await agent.patch('/api/users/me').send({ phone: '211' });
+    expect(shortPhone.status).toBe(400);
+
+    const validUpdate = await agent
+      .patch('/api/users/me')
+      .send({ age: 18, phone: '+52 55 1234 5678' });
+    expect(validUpdate.status).toBe(200);
+    expect(validUpdate.body.user.age).toBe(18);
+    expect(validUpdate.body.user.phone).toBe('+52 55 1234 5678');
+  });
+
+  it('POST /api/auth/login sets persistent Max-Age cookie only when rememberMe is true', async () => {
+    const sessionRes = await request(app).post('/api/auth/login').send({
+      email: 'henderson.briggs@geeknet.net',
+      password: '23derd*334',
+      rememberMe: false,
+    });
+    expect(sessionRes.status).toBe(200);
+    const sessionCookie = (sessionRes.headers['set-cookie'] || []).join(';');
+    expect(sessionCookie).toContain('HttpOnly');
+    expect(sessionCookie).not.toMatch(/Max-Age=/i);
+
+    const persistRes = await request(app).post('/api/auth/login').send({
+      email: 'henderson.briggs@geeknet.net',
+      password: '23derd*334',
+      rememberMe: true,
+    });
+    expect(persistRes.status).toBe(200);
+    const persistCookie = (persistRes.headers['set-cookie'] || []).join(';');
+    expect(persistCookie).toContain('HttpOnly');
+    expect(persistCookie).toMatch(/Max-Age=2592000/i);
+  });
 });

@@ -41,10 +41,10 @@ export async function fetchCurrentUser() {
   return data.user;
 }
 
-export async function login({ email, password }) {
+export async function login({ email, password, rememberMe = false }) {
   const data = await request('/api/auth/login', {
     method: 'POST',
-    body: { email, password },
+    body: { email, password, rememberMe },
   });
   return data.user;
 }

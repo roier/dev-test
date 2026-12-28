@@ -1,7 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
 import SmartPumpLogo from './SmartPumpLogo.jsx';
 import UserAvatar from './UserAvatar.jsx';
+import BayerFooter from './BayerFooter.jsx';
+import ErrorToast from './ErrorToast.jsx';
+import AddressAutocomplete from './AddressAutocomplete.jsx';
+import CountryCodePicker from './CountryCodePicker.jsx';
+import {
+  AnimatedDots,
+  DitherColumnDivider,
+  DitherDetailIcon,
+  DitherSpinner,
+} from './DitherIcons.jsx';
 import { fetchBalance, logout, updateProfile } from '../api/client.js';
+import { minDelay } from '../utils/minDelay.js';
+import {
+  DIAL_OPTIONS,
+  combinePhone,
+  dialCodeFromIso,
+  parsePhone,
+} from '../utils/phoneCountries.js';
+
+const IS_DEV = import.meta.env.DEV;
+
+const SIMULATED_ERRORS = [
+  {
+    code: '503',
+    title: 'SERVICE UNAVAILABLE',
+    message: 'Ledger service is temporarily busy. Please retry in a moment.',
+  },
+  {
+    code: '504',
+    title: 'GATEWAY TIMEOUT',
+    message: 'Balance sync timed out before the server responded. Your session is still active.',
+  },
+  {
+    code: '429',
+    title: 'RATE LIMITED',
+    message: 'Too many balance refresh requests. Pause a few seconds and try again.',
+  },
+  {
+    code: 'NET',
+    title: 'CONNECTION LOST',
+    message: 'Unable to reach the SMART PUMP API. Check your network connection.',
+  },
+];
 
 function DetailIcon({ type }) {
   const common = {
@@ -69,12 +111,21 @@ function DetailIcon({ type }) {
   }
 }
 
+const MIN_AGE = 18;
+const MAX_AGE = 100;
+
+function clampAge(value) {
+  return Math.min(MAX_AGE, Math.max(MIN_AGE, Math.trunc(value)));
+}
+
 function buildDraftFromUser(user) {
+  const { dialCode, localNumber } = parsePhone(user?.phone ?? '');
   return {
     first: user?.name?.first ?? '',
     last: user?.name?.last ?? '',
     email: user?.email ?? '',
-    phone: user?.phone ?? '',
+    phoneCode: dialCode,
+    phoneLocal: localNumber,
     company: user?.company ?? '',
     address: user?.address ?? '',
     age: user?.age != null ? String(user.age) : '',
@@ -87,15 +138,23 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
   const [balance, setBalance] = useState(null);
   const [balanceError, setBalanceError] = useState('');
   const [balanceStatus, setBalanceStatus] = useState('idle'); // 'idle' | 'loading' | 'complete'
+  const [refreshing, setRefreshing] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(() => buildDraftFromUser(user));
   const [editError, setEditError] = useState('');
+  const [editErrorText, setEditErrorText] = useState('');
   const [editStatus, setEditStatus] = useState('idle'); // 'idle' | 'loading' | 'complete'
-  const [saveToast, setSaveToast] = useState('');
+  const [saveToast, setSaveToast] = useState('Profile updated');
+  const [showToast, setShowToast] = useState(false);
+  const [popupError, setPopupError] = useState(null);
 
   const [loggingOut, setLoggingOut] = useState(false);
   const timersRef = useRef([]);
+  const toastTimerRef = useRef(null);
+  const errorPopupTimerRef = useRef(null);
+  const balanceClickCountRef = useRef(0);
+  const simErrorIdxRef = useRef(0);
 
   const schedule = (fn, ms) => {
     const id = setTimeout(fn, ms);
@@ -107,8 +166,29 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
     return () => {
       timersRef.current.forEach(clearTimeout);
       timersRef.current = [];
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (errorPopupTimerRef.current) clearTimeout(errorPopupTimerRef.current);
     };
   }, []);
+
+  const showErrorPopup = (errObj) => {
+    setPopupError(errObj);
+    if (errorPopupTimerRef.current) clearTimeout(errorPopupTimerRef.current);
+    errorPopupTimerRef.current = setTimeout(() => setPopupError(null), 5500);
+  };
+
+  const baseline = buildDraftFromUser(user);
+  const combinedPhone = combinePhone(draft.phoneCode, draft.phoneLocal);
+  const baselinePhone = combinePhone(baseline.phoneCode, baseline.phoneLocal);
+  const isDirty =
+    draft.first.trim() !== baseline.first.trim() ||
+    draft.last.trim() !== baseline.last.trim() ||
+    draft.email.trim() !== baseline.email.trim() ||
+    combinedPhone !== baselinePhone ||
+    draft.company.trim() !== baseline.company.trim() ||
+    draft.address.trim() !== baseline.address.trim() ||
+    draft.age.trim() !== baseline.age.trim() ||
+    draft.eyeColor.trim() !== baseline.eyeColor.trim();
 
   // Keep draft synced when user updates
   useEffect(() => {
@@ -117,28 +197,101 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
     }
   }, [user, isEditing]);
 
-  const headerLogoStatus =
-    loggingOut
-      ? 'loading'
-      : balanceStatus !== 'idle'
-        ? balanceStatus
-        : editStatus !== 'idle'
-          ? editStatus
-          : 'idle';
+  // Accessible keyboard shortcuts: B = Balance, E = Edit, Escape = close Edit / error popup
+  const shortcutsRef = useRef({});
+  shortcutsRef.current = {
+    isEditing,
+    popupError,
+    handleToggleBalance: () => handleToggleBalance(),
+    handleToggleEdit: () => handleToggleEdit(),
+    closeEdit: () => {
+      setEditError('');
+      setIsEditing(false);
+    },
+    dismissPopup: () => setPopupError(null),
+  };
 
-  const loadBalance = async () => {
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'Escape') {
+        if (shortcutsRef.current.isEditing) {
+          e.preventDefault();
+          shortcutsRef.current.closeEdit();
+        } else if (shortcutsRef.current.popupError) {
+          e.preventDefault();
+          shortcutsRef.current.dismissPopup();
+        }
+        return;
+      }
+
+      const tag = e.target?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        e.target?.isContentEditable
+      ) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === 'b') {
+        e.preventDefault();
+        shortcutsRef.current.handleToggleBalance();
+      } else if (key === 'e') {
+        e.preventDefault();
+        shortcutsRef.current.handleToggleEdit();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Keep the header brand logo calm (no green completion flash on every balance/edit load)
+  const headerLogoStatus = loggingOut ? 'loading' : 'idle';
+
+  const loadBalance = async ({ isRefresh = false, forceError = false } = {}) => {
     if (balanceStatus === 'loading') return;
     setBalanceError('');
+    setPopupError(null);
     setBalanceStatus('loading');
+    if (isRefresh) setRefreshing(true);
+
+    // Local dev jitter (650..1450ms) so loading animations feel organic; deterministic in prod/E2E
+    const delayMs = IS_DEV ? 650 + Math.floor(Math.random() * 800) : 720;
+
+    // In local dev, simulate occasional failure (~every 4th refresh) so error UX can be experienced
+    balanceClickCountRef.current += 1;
+    const shouldSimulateError =
+      forceError || (IS_DEV && isRefresh && balanceClickCountRef.current % 4 === 0);
+
     try {
-      const value = await fetchBalance();
+      if (shouldSimulateError) {
+        const sim = SIMULATED_ERRORS[simErrorIdxRef.current % SIMULATED_ERRORS.length];
+        simErrorIdxRef.current += 1;
+        await minDelay(Promise.reject(sim), delayMs);
+      }
+
+      const value = await minDelay(fetchBalance(), delayMs);
       setBalance(value);
       setShowBalance(true);
-      setBalanceStatus('complete');
-      schedule(() => setBalanceStatus('idle'), 700);
+      setBalanceStatus('idle');
+      setRefreshing(false);
     } catch (err) {
       setBalanceStatus('idle');
-      setBalanceError(err?.message || 'Could not load balance');
+      setRefreshing(false);
+      const errPayload = err?.code
+        ? err
+        : {
+            code: err?.status ? String(err.status) : 'NET',
+            title: err?.status === 401 ? 'SESSION EXPIRED' : 'SYNC FAILED',
+            message: err?.message || 'Could not load balance. Please try again.',
+          };
+      setBalanceError(errPayload.message);
+      showErrorPopup(errPayload);
       setShowBalance(true);
     }
   };
@@ -149,7 +302,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
       setShowBalance(false);
       return;
     }
-    loadBalance();
+    loadBalance({ isRefresh: false });
   };
 
   const handleToggleEdit = () => {
@@ -161,45 +314,89 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
     setIsEditing((v) => !v);
   };
 
+  const showEditError = (msg) => {
+    setEditErrorText(msg);
+    setEditError(msg);
+  };
+
+  const clearEditError = () => {
+    if (editError) setEditError('');
+  };
+
   const handleSaveEdit = async (e) => {
     e.preventDefault();
-    if (editStatus === 'loading') return;
+    if (!isDirty || editStatus === 'loading') return;
 
     setEditError('');
+    if (!draft.first.trim()) {
+      showEditError('Enter your first name.');
+      return;
+    }
+    if (!draft.last.trim()) {
+      showEditError('Enter your last name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) {
+      showEditError('Enter a valid email address.');
+      return;
+    }
+    const trimmedPhone = combinedPhone.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+    if (
+      trimmedPhone.length > 0 &&
+      (!/^[+\d\s().-]+$/.test(trimmedPhone) || phoneDigits.length < 7 || phoneDigits.length > 15)
+    ) {
+      showEditError('Enter a valid phone number (7–15 digits).');
+      return;
+    }
     const parsedAge = Number(draft.age);
-    if (!Number.isFinite(parsedAge) || parsedAge < 1 || parsedAge > 120) {
-      setEditError('Age must be a number between 1 and 120.');
+    if (!Number.isFinite(parsedAge) || parsedAge < MIN_AGE || parsedAge > MAX_AGE) {
+      showEditError(`Age must be a number between ${MIN_AGE} and ${MAX_AGE}.`);
+      return;
+    }
+    if (!draft.eyeColor.trim()) {
+      showEditError('Enter your eye color.');
       return;
     }
 
     setEditStatus('loading');
     try {
-      const updatedUser = await updateProfile({
-        name: {
-          first: draft.first.trim(),
-          last: draft.last.trim(),
-        },
-        email: draft.email.trim(),
-        phone: draft.phone.trim(),
-        company: draft.company.trim(),
-        address: draft.address.trim(),
-        age: Math.trunc(parsedAge),
-        eyeColor: draft.eyeColor.trim(),
-      });
+      const updatedUser = await minDelay(
+        updateProfile({
+          name: {
+            first: draft.first.trim(),
+            last: draft.last.trim(),
+          },
+          email: draft.email.trim(),
+          phone: trimmedPhone,
+          company: draft.company.trim(),
+          address: draft.address.trim(),
+          age: Math.trunc(parsedAge),
+          eyeColor: draft.eyeColor.trim(),
+        }),
+        650
+      );
 
       onUserUpdated(updatedUser);
       setEditStatus('complete');
       setSaveToast('Profile updated');
+      setShowToast(true);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setShowToast(false), 3000);
 
       schedule(() => {
         setIsEditing(false);
-        schedule(() => setEditStatus('idle'), 650);
-      }, 360);
-
-      schedule(() => setSaveToast(''), 2800);
+        schedule(() => setEditStatus('idle'), 750);
+      }, 600);
     } catch (err) {
       setEditStatus('idle');
-      setEditError(err?.message || 'Unable to save profile changes.');
+      const msg = err?.message || 'Unable to save profile changes.';
+      showEditError(msg);
+      showErrorPopup({
+        code: err?.status ? String(err.status) : 'ERR',
+        title: err?.status === 409 ? 'EMAIL CONFLICT' : 'SAVE FAILED',
+        message: msg,
+      });
     }
   };
 
@@ -207,12 +404,34 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
     if (loggingOut) return;
     setLoggingOut(true);
     try {
-      await logout();
+      await minDelay(logout(), 380);
     } finally {
       setLoggingOut(false);
       onLogoutSuccess();
     }
   };
+
+  const stepAge = (delta) => {
+    setDraft((d) => {
+      const current = Number(d.age);
+      const base = Number.isFinite(current) && d.age !== '' ? current : MIN_AGE;
+      return { ...d, age: String(clampAge(base + delta)) };
+    });
+  };
+
+  const handleAgeKeyDown = (e) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      stepAge(e.shiftKey ? 10 : 1);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      stepAge(e.shiftKey ? -10 : -1);
+    }
+  };
+
+  const parsedDraftAge = Number(draft.age);
+  const canDecrementAge = !Number.isFinite(parsedDraftAge) || parsedDraftAge > MIN_AGE;
+  const canIncrementAge = !Number.isFinite(parsedDraftAge) || parsedDraftAge < MAX_AGE;
 
   const fullName = `${user?.name?.first || ''} ${user?.name?.last || ''}`.trim();
 
@@ -226,25 +445,26 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
     { key: 'eyeColor', icon: 'eye', label: 'Eye Color', value: user?.eyeColor || '—' },
   ];
 
+  const logoColor = '#1652f0';
+  const flowAccent = '#0f141e';
+  const completeColor = '#059669';
+
   return (
     <div className="ac-profile-shell">
       <header className="ac-topbar">
         <div className="ac-topbar__inner">
           <div className="ac-topbar__brand">
             <SmartPumpLogo
-              status={headerLogoStatus}
+              status="idle"
+              animated={false}
               iconOnly
-              width={34}
-              color="#2188f3"
-              flowAccent="#7ac7ff"
-              completeColor="#059669"
+              width={36}
+              color={logoColor}
+              flowAccent={flowAccent}
+              completeColor={completeColor}
             />
             <div className="ac-topbar__titles">
               <span className="ac-topbar__name">SMART PUMP</span>
-              <span className="ac-topbar__status">
-                <span className="ac-status-dot" aria-hidden="true" />
-                {user?.isActive ? 'ACTIVE ACCOUNT' : 'INACTIVE'}
-              </span>
             </div>
           </div>
 
@@ -263,13 +483,12 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
       <main className="ac-profile-main">
         {/* Left / Top Identity Card */}
         <section className="ac-card ac-hero" aria-label="Account summary">
+          <DitherColumnDivider />
           <UserAvatar user={user} size={96} />
 
           <h1 className="ac-hero__name">{fullName}</h1>
-          <p className="ac-hero__sub">
-            {user?.company ? `${user.company} · ` : ''}
-            {user?.email}
-          </p>
+          {user?.company && <p className="ac-hero__company">{user.company}</p>}
+          <p className="ac-hero__sub">{user?.email}</p>
 
           <div className="ac-action-row">
             <button
@@ -277,25 +496,42 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
               className={`ac-btn ${showBalance ? 'ac-btn--ink' : 'ac-btn--primary'}`}
               onClick={handleToggleBalance}
               aria-pressed={showBalance}
+              aria-keyshortcuts="b"
+              title="Toggle Balance (B)"
               disabled={balanceStatus === 'loading'}
+              data-loading={balanceStatus === 'loading' ? 'true' : undefined}
               data-testid="balance-button"
             >
-              {balanceStatus === 'loading' ? (
-                <span className="ac-btn-inline">
-                  <SmartPumpLogo
-                    status="loading"
-                    iconOnly
-                    width={18}
-                    color="#ffffff"
-                    flowAccent="#bae6fd"
-                  />
-                  <span>SYNC…</span>
+              <span className="ac-btn-inline">
+                <span
+                  className={`bz-spinner-slot ${
+                    balanceStatus === 'loading' && !refreshing ? 'bz-spinner-slot--in' : ''
+                  }`}
+                >
+                  <DitherSpinner color="#ffffff" size={14} />
                 </span>
-              ) : showBalance ? (
-                'HIDE BALANCE'
-              ) : (
-                'BALANCE'
-              )}
+                <span
+                  key={
+                    balanceStatus === 'loading' && !refreshing
+                      ? 'sync'
+                      : showBalance
+                        ? 'hide'
+                        : 'show'
+                  }
+                  className="bz-label-swap"
+                >
+                  {balanceStatus === 'loading' && !refreshing ? (
+                    <>
+                      SYNC
+                      <AnimatedDots />
+                    </>
+                  ) : showBalance ? (
+                    'HIDE BALANCE'
+                  ) : (
+                    'BALANCE'
+                  )}
+                </span>
+              </span>
             </button>
 
             <button
@@ -303,6 +539,8 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
               className={`ac-btn ac-btn--soft ${isEditing ? 'ac-btn--soft-on' : ''}`}
               onClick={handleToggleEdit}
               aria-pressed={isEditing}
+              aria-keyshortcuts={isEditing ? 'Escape' : 'e'}
+              title={isEditing ? 'Close Edit (Esc)' : 'Edit Profile (E)'}
               data-testid="edit-button"
             >
               {isEditing ? 'CLOSE EDIT' : 'EDIT'}
@@ -325,10 +563,23 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                   <button
                     type="button"
                     className="ac-refresh-btn"
-                    onClick={loadBalance}
+                    onClick={() => loadBalance({ isRefresh: true })}
                     disabled={balanceStatus === 'loading'}
+                    aria-busy={balanceStatus === 'loading'}
                   >
-                    Refresh
+                    <span
+                      key={refreshing ? 'refreshing' : 'refresh'}
+                      className="bz-label-swap"
+                    >
+                      {refreshing ? (
+                        <>
+                          Refreshing
+                          <AnimatedDots />
+                        </>
+                      ) : (
+                        'Refresh'
+                      )}
+                    </span>
                   </button>
                 </div>
                 {balanceError ? (
@@ -344,11 +595,17 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
             </div>
           </div>
 
-          {saveToast && (
-            <div className="ac-toast" role="status" aria-live="polite">
-              {saveToast}
+          <div
+            className={`ac-collapse ac-toast-collapse ${showToast ? 'ac-collapse--open' : ''}`}
+            aria-hidden={!showToast}
+            data-testid="save-toast"
+          >
+            <div className="ac-collapse__inner ac-toast-collapse__inner">
+              <div className="ac-toast" role="status" aria-live="polite">
+                {saveToast}
+              </div>
             </div>
-          )}
+          </div>
         </section>
 
         {/* Right / Bottom Details + Animated Edit Drawer */}
@@ -361,7 +618,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
             data-testid="edit-panel"
           >
             <div className="ac-collapse__inner">
-              <form className="ac-card ac-edit-card" onSubmit={handleSaveEdit}>
+              <form className="ac-card ac-edit-card" onSubmit={handleSaveEdit} noValidate>
                 <div className="ac-edit-head">
                   <h2 className="ac-edit-title">Edit Profile Details</h2>
                   <span className="ac-edit-tag">
@@ -373,12 +630,13 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                   </span>
                 </div>
 
-                <div className="ac-edit-grid">
+                <div className="ac-edit-grid" onChange={clearEditError}>
                   <label className="ac-mini">
                     <span>First Name</span>
                     <input
                       name="first"
                       type="text"
+                      autoComplete="given-name"
                       required
                       value={draft.first}
                       onChange={(e) => setDraft((d) => ({ ...d, first: e.target.value }))}
@@ -390,6 +648,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                     <input
                       name="last"
                       type="text"
+                      autoComplete="family-name"
                       required
                       value={draft.last}
                       onChange={(e) => setDraft((d) => ({ ...d, last: e.target.value }))}
@@ -401,6 +660,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                     <input
                       name="email"
                       type="email"
+                      autoComplete="email"
                       required
                       spellCheck={false}
                       value={draft.email}
@@ -408,21 +668,47 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                     />
                   </label>
 
-                  <label className="ac-mini">
-                    <span>Phone</span>
-                    <input
-                      name="phone"
-                      type="tel"
-                      value={draft.phone}
-                      onChange={(e) => setDraft((d) => ({ ...d, phone: e.target.value }))}
-                    />
-                  </label>
+                  <div className="ac-mini ac-mini--mobile-full">
+                    <div className="ac-mini__head">
+                      <label htmlFor="profile-phone-input">Phone</label>
+                    </div>
+                    <div className="bz-phone-group">
+                      <CountryCodePicker
+                        value={draft.phoneCode}
+                        onChange={(nextDial) => setDraft((d) => ({ ...d, phoneCode: nextDial }))}
+                        disabled={editStatus === 'loading'}
+                      />
+                      <input
+                        id="profile-phone-input"
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel-national"
+                        className="bz-phone-group__input"
+                        placeholder="(555) 123-4567"
+                        value={draft.phoneLocal}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (raw.trim().startsWith('+')) {
+                            const parsed = parsePhone(raw);
+                            setDraft((d) => ({
+                              ...d,
+                              phoneCode: parsed.dialCode,
+                              phoneLocal: parsed.localNumber,
+                            }));
+                          } else {
+                            setDraft((d) => ({ ...d, phoneLocal: raw }));
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
 
-                  <label className="ac-mini">
+                  <label className="ac-mini ac-mini--mobile-full">
                     <span>Company</span>
                     <input
                       name="company"
                       type="text"
+                      autoComplete="organization"
                       value={draft.company}
                       onChange={(e) => setDraft((d) => ({ ...d, company: e.target.value }))}
                     />
@@ -430,26 +716,73 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
 
                   <label className="ac-mini ac-mini--span2">
                     <span>Address</span>
-                    <input
-                      name="address"
-                      type="text"
+                    <AddressAutocomplete
                       value={draft.address}
-                      onChange={(e) => setDraft((d) => ({ ...d, address: e.target.value }))}
+                      onChange={(nextAddress) => setDraft((d) => ({ ...d, address: nextAddress }))}
+                      onSelectMeta={({ countryCode }) => {
+                        const matchedDial = dialCodeFromIso(countryCode);
+                        if (matchedDial) {
+                          setDraft((d) => ({ ...d, phoneCode: matchedDial }));
+                        }
+                      }}
+                      disabled={editStatus === 'loading'}
                     />
                   </label>
 
-                  <label className="ac-mini">
-                    <span>Age</span>
-                    <input
-                      name="age"
-                      type="number"
-                      min="1"
-                      max="120"
-                      required
-                      value={draft.age}
-                      onChange={(e) => setDraft((d) => ({ ...d, age: e.target.value }))}
-                    />
-                  </label>
+                  <div className="ac-mini">
+                    <div className="ac-mini__head">
+                      <label htmlFor="profile-age-input">Age</label>
+                    </div>
+                    <div className="ac-age-stepper">
+                      <input
+                        id="profile-age-input"
+                        name="age"
+                        type="number"
+                        inputMode="numeric"
+                        min={MIN_AGE}
+                        max={MAX_AGE}
+                        required
+                        className="ac-age-stepper__input"
+                        data-testid="age-input"
+                        value={draft.age}
+                        onKeyDown={handleAgeKeyDown}
+                        onChange={(e) => setDraft((d) => ({ ...d, age: e.target.value }))}
+                        onBlur={() => {
+                          if (draft.age !== '' && Number.isFinite(Number(draft.age))) {
+                            setDraft((d) => ({ ...d, age: String(clampAge(Number(d.age))) }));
+                          }
+                        }}
+                      />
+                      <div className="ac-age-stepper__controls">
+                        <button
+                          type="button"
+                          className="ac-age-stepper__btn"
+                          onClick={(e) => stepAge(e.shiftKey ? 10 : 1)}
+                          disabled={!canIncrementAge}
+                          aria-label="Increase age (hold Shift for +10)"
+                          title="Increase age (+1, Shift+Click +10)"
+                          data-testid="age-up"
+                        >
+                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M2.5 7.5 6 4l3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="ac-age-stepper__btn"
+                          onClick={(e) => stepAge(e.shiftKey ? -10 : -1)}
+                          disabled={!canDecrementAge}
+                          aria-label="Decrease age (hold Shift for -10)"
+                          title="Decrease age (-1, Shift+Click -10)"
+                          data-testid="age-down"
+                        >
+                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
 
                   <label className="ac-mini">
                     <span>Eye Color</span>
@@ -463,11 +796,19 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                   </label>
                 </div>
 
-                {editError && (
-                  <div className="ac-alert ac-alert--error" role="alert">
-                    {editError}
+                <div
+                  className={`ac-collapse ac-alert-collapse ${
+                    editError ? 'ac-collapse--open' : ''
+                  }`}
+                  aria-hidden={!editError}
+                >
+                  <div className="ac-collapse__inner">
+                    <div className="ac-alert ac-alert--error" role="alert">
+                      <span aria-hidden="true">!</span>
+                      <span>{editErrorText || '\u00A0'}</span>
+                    </div>
                   </div>
-                )}
+                </div>
 
                 <div className="ac-edit-actions">
                   <button
@@ -483,25 +824,31 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
                   <button
                     type="submit"
                     className="ac-btn ac-btn--primary ac-btn--sm"
-                    disabled={editStatus === 'loading'}
+                    disabled={!isDirty || editStatus === 'loading' || editStatus === 'complete'}
+                    data-loading={editStatus === 'loading' ? 'true' : undefined}
                     data-testid="edit-save"
                   >
-                    {editStatus === 'loading' ? (
-                      <span className="ac-btn-inline">
-                        <SmartPumpLogo
-                          status="loading"
-                          iconOnly
-                          width={16}
-                          color="#ffffff"
-                          flowAccent="#bae6fd"
-                        />
-                        <span>SAVING…</span>
+                    <span className="ac-btn-inline">
+                      <span
+                        className={`bz-spinner-slot ${
+                          editStatus === 'loading' ? 'bz-spinner-slot--in' : ''
+                        }`}
+                      >
+                        <DitherSpinner color="#ffffff" size={13} />
                       </span>
-                    ) : editStatus === 'complete' ? (
-                      'SAVED ✓'
-                    ) : (
-                      'SAVE CHANGES'
-                    )}
+                      <span key={editStatus} className="bz-label-swap">
+                        {editStatus === 'loading' ? (
+                          <>
+                            SAVING
+                            <AnimatedDots />
+                          </>
+                        ) : editStatus === 'complete' ? (
+                          'SAVED ✓'
+                        ) : (
+                          'SAVE CHANGES'
+                        )}
+                      </span>
+                    </span>
                   </button>
                 </div>
               </form>
@@ -519,7 +866,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
               {detailItems.map((item) => (
                 <li key={item.key} className="ac-detail-row">
                   <span className="ac-detail-icon">
-                    <DetailIcon type={item.icon} />
+                    <DitherDetailIcon type={item.icon} />
                   </span>
                   <div className="ac-detail-text">
                     <span className="ac-detail-label">{item.label}</span>
@@ -531,6 +878,17 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
           </div>
         </section>
       </main>
+
+      <BayerFooter
+        onSimulateError={IS_DEV ? () => loadBalance({ isRefresh: true, forceError: true }) : undefined}
+        simulating={balanceStatus === 'loading'}
+      />
+
+      <ErrorToast
+        error={popupError}
+        onRetry={() => loadBalance({ isRefresh: true })}
+        onDismiss={() => setPopupError(null)}
+      />
     </div>
   );
 }

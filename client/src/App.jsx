@@ -3,17 +3,18 @@ import { fetchCurrentUser } from './api/client.js';
 import SmartPumpLogo from './components/SmartPumpLogo.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import ProfileScreen from './components/ProfileScreen.jsx';
+import ViewDitherTransition from './components/ViewDitherTransition.jsx';
 import './App.css';
+import './variants.css';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
 
-  // Choreographed view transition state ('login' | 'profile')
+  // Active view ('login' | 'profile') swapped underneath the Bayer 4x4 dither curtain
   const [activeView, setActiveView] = useState('login');
-  const [viewPhase, setViewPhase] = useState('entered'); // 'entered' | 'exiting' | 'entering'
-  const [transitionDir, setTransitionDir] = useState('forward');
-  const timersRef = useRef([]);
+  const [viewTransition, setViewTransition] = useState(null);
+  const transitionSeqRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,49 +43,28 @@ export default function App() {
 
     return () => {
       cancelled = true;
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
     };
   }, []);
 
   const transitionToView = (nextView, nextUser) => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced) {
-      setUser(nextUser);
-      setActiveView(nextView);
-      setViewPhase('entered');
-      return;
-    }
-
-    setTransitionDir(nextView === 'profile' ? 'forward' : 'backward');
-    setViewPhase('exiting');
-
-    const t1 = setTimeout(() => {
-      setUser(nextUser);
-      setActiveView(nextView);
-      setViewPhase('entering');
-
-      const t2 = setTimeout(() => {
-        setViewPhase('entered');
-      }, 320);
-      timersRef.current.push(t2);
-    }, 180);
-    timersRef.current.push(t1);
+    transitionSeqRef.current += 1;
+    setViewTransition({
+      id: transitionSeqRef.current,
+      nextView,
+      nextUser,
+      dir: nextView === 'profile' ? 'forward' : 'backward',
+    });
   };
 
   if (booting) {
     return (
-      <div className="ac-app ac-boot" aria-busy="true">
-        <div className="ac-mesh" aria-hidden="true" />
+      <div className="ac-app ac-boot" data-variant="bayer" aria-busy="true">
         <div className="ac-boot__center">
           <SmartPumpLogo
             status="loading"
             width={126}
-            color="#2188f3"
-            flowAccent="#7ac7ff"
+            color="#1652f0"
+            flowAccent="#0f141e"
             completeColor="#059669"
           />
           <span className="ac-boot__label">CHECKING SESSION…</span>
@@ -94,9 +74,8 @@ export default function App() {
   }
 
   return (
-    <div className="ac-app">
-      <div className="ac-mesh" aria-hidden="true" />
-      <div className={`ac-view-stage ac-view-stage--${viewPhase} ac-view-stage--${transitionDir}`}>
+    <div className="ac-app" data-variant="bayer">
+      <div className="ac-view-stage ac-view-stage--entered">
         {activeView === 'profile' && user ? (
           <ProfileScreen
             user={user}
@@ -107,6 +86,18 @@ export default function App() {
           <LoginScreen onLoginSuccess={(loggedInUser) => transitionToView('profile', loggedInUser)} />
         )}
       </div>
+
+      <ViewDitherTransition
+        transition={viewTransition}
+        onMidpoint={(tr) => {
+          setUser(tr.nextUser);
+          setActiveView(tr.nextView);
+          if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+        }}
+        onComplete={() => setViewTransition(null)}
+      />
     </div>
   );
 }

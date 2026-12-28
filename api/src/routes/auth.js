@@ -4,7 +4,9 @@ import jwt from 'jsonwebtoken';
 import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
 import { sanitizeUser } from '../utils/sanitize.js';
 
-const TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const SESSION_EXPIRES_IN = '12h';
+const REMEMBER_EXPIRES_IN = '30d';
+const REMEMBER_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 function timingSafeCompare(a, b) {
   const hashA = crypto.createHash('sha256').update(String(a)).digest();
@@ -25,7 +27,7 @@ export function createAuthRouter({ db, jwtSecret }) {
   const router = Router();
 
   router.post('/login', (req, res) => {
-    const { email, password } = req.body ?? {};
+    const { email, password, rememberMe = false } = req.body ?? {};
 
     if (
       typeof email !== 'string' ||
@@ -53,16 +55,19 @@ export function createAuthRouter({ db, jwtSecret }) {
       return res.status(403).json({ error: 'Account is inactive' });
     }
 
+    const persistSession = Boolean(rememberMe);
     const token = jwt.sign(
       { sub: user._id, email: user.email },
       jwtSecret,
-      { expiresIn: '24h' }
+      { expiresIn: persistSession ? REMEMBER_EXPIRES_IN : SESSION_EXPIRES_IN }
     );
 
-    res.cookie(AUTH_COOKIE_NAME, token, {
-      ...getCookieOptions(),
-      maxAge: TOKEN_MAX_AGE_MS,
-    });
+    const cookieOpts = getCookieOptions();
+    if (persistSession) {
+      cookieOpts.maxAge = REMEMBER_MAX_AGE_MS;
+    }
+
+    res.cookie(AUTH_COOKIE_NAME, token, cookieOpts);
 
     return res.status(200).json({ user: sanitizeUser(user) });
   });

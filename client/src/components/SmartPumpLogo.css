@@ -12,226 +12,51 @@
   overflow: visible;
 }
 
-.sp-logo__ring,
 .sp-logo__pressure-ring {
   transform-origin: 120px 54px;
-}
-
-.sp-logo__ring-base,
-.sp-logo__intake,
-.sp-logo__discharge,
-.sp-logo__wordmark {
-  transition: stroke 0.28s ease, fill 0.28s ease, opacity 0.26s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Flow paths & completion overlays start hidden (safe for static & reduced motion) */
-.sp-logo__ring-flow,
-.sp-logo__intake-flow,
-.sp-logo__discharge-flow,
-.sp-logo__pressure-ring {
   opacity: 0;
   stroke-linecap: round;
 }
 
-.sp-logo__ring-complete {
-  stroke-dasharray: 214;
-  stroke-dashoffset: 214;
-  opacity: 0;
-  transition: stroke-dashoffset 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+.sp-logo__head {
+  transition: fill 0.14s ease;
+}
+
+.sp-logo__wordmark {
+  transition: fill 0.28s ease;
 }
 
 .sp-logo__check {
   stroke-dasharray: 42;
   stroke-dashoffset: 42;
   opacity: 0;
-  transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.2s ease 0.08s;
+  transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.2s ease 0.06s;
 }
 
-/* Complete state works cleanly even under reduced motion (crisp lock-in without spin) */
-.sp-logo--complete .sp-logo__ring-complete {
-  stroke-dashoffset: 0;
-  opacity: 1;
-}
-
+/* Complete state works cleanly even under reduced motion */
 .sp-logo--complete .sp-logo__check {
   stroke-dashoffset: 0;
   opacity: 1;
 }
 
-.sp-logo--complete .sp-logo__intake {
-  opacity: 0.28;
-}
-
-.sp-logo--complete .sp-logo__discharge {
-  stroke: var(--sp-logo-complete);
-}
-
-.sp-logo--complete .sp-logo__discharge-head {
-  fill: var(--sp-logo-complete);
-}
-
-/* Opt in to fluid animations only when reduced motion is not preferred */
 @media (prefers-reduced-motion: no-preference) {
-  /* Subtle horizontal directional cue on hover (grounded, never lifts upward) */
-  .sp-logo:hover .sp-logo__intake {
-    transform: translateX(2px);
-  }
-
-  .sp-logo:hover .sp-logo__discharge {
-    transform: translateX(3px);
-  }
-
-  /* PHASE 1: IDLE — serene ambient fluid circulation */
-  .sp-logo--idle .sp-logo__ring-flow {
-    opacity: 0.55;
-    stroke-dasharray: 34 180;
-    stroke-dashoffset: 214;
-    animation: sp-ring-sweep 4.2s linear infinite;
-  }
-
-  .sp-logo--idle .sp-logo__intake-flow {
-    opacity: 0.5;
-    stroke-dasharray: 14 50;
-    stroke-dashoffset: 64;
-    animation: sp-intake-sweep 4.2s ease-in-out infinite;
-  }
-
-  .sp-logo--idle .sp-logo__discharge-flow {
-    opacity: 0.5;
-    stroke-dasharray: 14 50;
-    stroke-dashoffset: 64;
-    animation: sp-discharge-sweep 4.2s ease-in-out infinite;
-  }
-
-  /* PHASE 2: LOADING — energized hydraulic circuit + concentric pressure ring */
-  .sp-logo--loading .sp-logo__ring {
-    animation: sp-chamber-pump 0.9s ease-in-out infinite;
-  }
-
-  .sp-logo--loading .sp-logo__ring-flow {
-    opacity: 1;
-    stroke-dasharray: 64 150;
-    stroke-dashoffset: 214;
-    animation: sp-ring-sweep 0.88s linear infinite;
-  }
-
-  .sp-logo--loading .sp-logo__intake-flow {
-    opacity: 1;
-    stroke-dasharray: 22 42;
-    stroke-dashoffset: 64;
-    animation: sp-intake-sweep 0.88s ease-in-out infinite;
-  }
-
-  .sp-logo--loading .sp-logo__discharge-flow {
-    opacity: 1;
-    stroke-dasharray: 22 42;
-    stroke-dashoffset: 64;
-    animation: sp-discharge-sweep 0.88s ease-in-out infinite;
-  }
-
-  .sp-logo--loading .sp-logo__intake {
-    animation: sp-intake-drive 0.88s ease-in-out infinite;
-  }
-
-  .sp-logo--loading .sp-logo__discharge {
-    animation: sp-discharge-drive 0.88s ease-in-out infinite;
-  }
-
   .sp-logo--loading .sp-logo__pressure-ring {
-    animation: sp-pressure-wave 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    animation: sp-pressure-wave 1.25s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   }
 
-  /* PHASE 3: COMPLETE — deceleration surge + ring flash */
   .sp-logo--complete .sp-logo__pressure-ring {
     stroke: var(--sp-logo-complete);
     animation: sp-complete-flash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .sp-logo--complete .sp-logo__ring {
-    animation: sp-complete-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-}
-
-@keyframes sp-ring-sweep {
-  0% {
-    stroke-dashoffset: 214;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes sp-intake-sweep {
-  0% {
-    stroke-dashoffset: 64;
-    opacity: 0.1;
-  }
-  30% {
-    opacity: 1;
-  }
-  65% {
-    stroke-dashoffset: 0;
-    opacity: 0.2;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-@keyframes sp-discharge-sweep {
-  0%,
-  32% {
-    stroke-dashoffset: 64;
-    opacity: 0;
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0.1;
-  }
-}
-
-@keyframes sp-chamber-pump {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.045);
-  }
-}
-
-@keyframes sp-intake-drive {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  45% {
-    transform: translateX(3px);
-  }
-}
-
-@keyframes sp-discharge-drive {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  60% {
-    transform: translateX(4px);
   }
 }
 
 @keyframes sp-pressure-wave {
   0% {
     transform: scale(0.98);
-    opacity: 0.55;
+    opacity: 0.45;
   }
   100% {
-    transform: scale(1.42);
+    transform: scale(1.38);
     opacity: 0;
   }
 }
@@ -239,22 +64,17 @@
 @keyframes sp-complete-flash {
   0% {
     transform: scale(1);
-    opacity: 0.72;
+    opacity: 0.7;
   }
   100% {
-    transform: scale(1.48);
+    transform: scale(1.44);
     opacity: 0;
   }
 }
 
-@keyframes sp-complete-pop {
-  0% {
-    transform: scale(0.95);
-  }
-  55% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
+@media (prefers-reduced-motion: reduce) {
+  .sp-logo__pressure-ring {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
