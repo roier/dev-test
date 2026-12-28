@@ -1,0 +1,65 @@
+# =============================================================================
+# SMART Pump — Docker Compose (Node.js + lowdb + optional Cloudflare Tunnel)
+#
+# Usage:
+#   App only (local / reverse proxy):
+#     docker compose -f deploy/docker-compose.yml up -d --build
+#
+#   App + Cloudflare Tunnel sidecar (zerocopylabs.roier.systems):
+#     docker compose -f deploy/docker-compose.yml --profile tunnel up -d --build
+# =============================================================================
+
+services:
+  smart-pump:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: smart-pump
+    restart: unless-stopped
+    ports:
+      # Bound to loopback so no public port is exposed when using Cloudflare Tunnel
+      - "127.0.0.1:${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      SERVE_STATIC: ${SERVE_STATIC:-true}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment or .env file}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://zerocopylabs.roier.systems}
+    volumes:
+      # Persistent Docker volume for lowdb (`data/users.json`).
+      # On first run, Docker automatically seeds it from the image's /app/data.
+      - smart_pump_data:/app/data
+      # Alternative: bind-mount host directory directly instead of a named volume:
+      # - ../data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - smart-pump-net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: smart-pump-cloudflared
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      # Passing token via env var avoids exposing it in process/inspect arguments
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN when using the tunnel profile}
+    depends_on:
+      smart-pump:
+        condition: service_healthy
+    networks:
+      - smart-pump-net
+
+volumes:
+  smart_pump_data:
+    driver: local
+
+networks:
+  smart-pump-net:
+    driver: bridge

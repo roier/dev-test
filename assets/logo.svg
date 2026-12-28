@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" fill="none" role="img" aria-label="SMART PUMP logo">
+  <title>SMART PUMP</title>
+  <!-- Circular centrifugal pump chamber -->
+  <g id="pump-ring" stroke="#2188f3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="120" cy="54" r="34" />
+  </g>
+
+  <!-- Horizontal intake arrow entering from left into the center of the circle -->
+  <g id="intake-arrow" stroke="#2188f3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M68 54 H116" />
+    <path d="M110 47.5 L120.5 54 L110 60.5 Z" fill="#2188f3" stroke-width="3" />
+  </g>
+
+  <!-- Top tangential discharge arrow exiting right from the apex of the circle -->
+  <g id="discharge-arrow" stroke="#2188f3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 20 H164" />
+    <path d="M158 13.5 L168.5 20 L158 26.5 Z" fill="#2188f3" stroke-width="3" />
+  </g>
+
+  <!-- Stacked geometric sans wordmark -->
+  <g id="wordmark" fill="#2188f3" font-family="'Space Grotesk', 'Plus Jakarta Sans', 'Avenir Next', 'Montserrat', system-ui, -apple-system, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="120" y="142" font-size="44" letter-spacing="4.5">SMART</text>
+    <text x="120" y="186" font-size="44" letter-spacing="4.5">PUMP</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "name": "smart-pump-dev-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SMART Pump web application (Node.js + lowdb API & React/Vite UI)",
+  "scripts": {
+    "install:all": "bun install --cwd api && bun install --cwd client",
+    "dev:api": "npm --prefix api run dev",
+    "dev:client": "bun run --cwd client dev",
+    "build": "bun run --cwd client build",
+    "start": "SERVE_STATIC=true node api/src/server.js",
+    "test:api": "npm --prefix api test",
+    "test:e2e": "bun run --cwd e2e test",
+    "test": "npm run test:api && npm run test:e2e"
+  }
+}

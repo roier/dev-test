@@ -1,0 +1,21 @@
+# Cloud Build config for SMART Pump (Node.js + Express + lowdb + Vite SPA)
+# Submit from repository root (`dev-test/`):
+#   gcloud builds submit --project=portfolio-459323 --config=deploy/cloudbuild.yaml --ignore-file=deploy/.gcloudignore .
+
+substitutions:
+  _REGION: us-west1
+  _REPOSITORY: cloud-run-source-deploy
+  _SERVICE: zerocopylabs
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - deploy/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:latest
+      - .
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:latest

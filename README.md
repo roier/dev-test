@@ -27,3 +27,42 @@ This exercise is meant showcase your creativity and talent in problem solving ag
 * Fully responsive UI
 * Unit Tests of the API
 * Functional Tests of the UI
+
+---
+
+## Solution Overview
+
+### Stack
+- **API (`api/`)**: Node.js (ESM), Express, `lowdb` (persisting to `data/users.json`), JWT `HttpOnly` cookie sessions (`SameSite=Lax`), `helmet`, timing-safe password verification, inactive account blocking (`403`), and mass-assignment protection.
+- **UI (`client/`)**: React + Vite (JavaScript), fully responsive *Aqua Crisp* interface with custom animated SVG SMART PUMP logo (`idle → loading → complete`), smooth animated panels & view transitions, and accessible forms.
+- **Tests**:
+  - **API Unit/Integration (`api/tests/`)**: Vitest + Supertest (13 tests against isolated temp copies of `data/users.json`).
+  - **UI Functional E2E (`e2e/tests/`)**: Playwright (7 end-to-end tests covering auth, inactive users, balance, profile edits + reload persistence, logout, and mobile/desktop responsiveness).
+
+### Quick Start
+```bash
+# Install dependencies (Bun or npm)
+bun install --cwd api && bun install --cwd client && bun install --cwd e2e
+
+# Build client & run full-stack Node.js server on http://localhost:3001
+npm run build
+npm start
+```
+
+For local development with hot reload:
+```bash
+# Terminal 1 — Node.js API (port 3001)
+npm run dev:api
+
+# Terminal 2 — Vite client (port 5173, proxies /api -> 3001)
+npm run dev:client
+```
+
+### Running Tests
+```bash
+# API unit & integration tests (Vitest + Supertest)
+npm run test:api
+
+# UI functional E2E tests (Playwright)
+npm run test:e2e
+```

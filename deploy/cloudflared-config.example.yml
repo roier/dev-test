@@ -1,0 +1,31 @@
+# =============================================================================
+# Cloudflare Tunnel — Declarative Ingress Example (Locally-Managed Tunnel)
+#
+# Copy to `~/.cloudflared/config.yml` (host) or `/etc/cloudflared/config.yml`
+# and replace `<TUNNEL_ID>` with the UUID returned by:
+#   cloudflared tunnel create smart-pump
+# =============================================================================
+
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  # Option A (Recommended): Single origin serving both Vite SPA and Express API
+  # - Use `http://smart-pump:3001` when cloudflared runs in Docker Compose
+  # - Use `http://localhost:3001` when cloudflared runs directly on the host
+  - hostname: zerocopylabs.roier.systems
+    service: http://smart-pump:3001
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: false
+
+  # Option B (Cloudflare Pages + API Tunnel):
+  # Uncomment if hosting `client/dist` on Cloudflare Pages at
+  # `zerocopylabs.roier.systems` and exposing only the API here:
+  # - hostname: api.zerocopylabs.roier.systems
+  #   service: http://smart-pump:3001
+  #   originRequest:
+  #     connectTimeout: 10s
+
+  # Required catch-all rule
+  - service: http_status:404
