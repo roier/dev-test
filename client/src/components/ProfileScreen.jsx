@@ -5,6 +5,7 @@ import BayerFooter from './BayerFooter.jsx';
 import ErrorToast from './ErrorToast.jsx';
 import AddressAutocomplete from './AddressAutocomplete.jsx';
 import CountryCodePicker from './CountryCodePicker.jsx';
+import EditorDitherCurtain from './EditorDitherCurtain.jsx';
 import {
   AnimatedDots,
   DitherColumnDivider,
@@ -619,6 +620,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
           >
             <div className="ac-collapse__inner">
               <form className="ac-card ac-edit-card" onSubmit={handleSaveEdit} noValidate>
+                <EditorDitherCurtain isOpen={isEditing} />
                 <div className="ac-edit-head">
                   <h2 className="ac-edit-title">Edit Profile Details</h2>
                   <span className="ac-edit-tag">

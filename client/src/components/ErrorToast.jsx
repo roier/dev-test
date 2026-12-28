@@ -1,16 +1,20 @@
+import { createPortal } from 'react-dom';
 import BayerDitherCanvas from './BayerDitherCanvas.jsx';
 
 const CRIMSON_INK = [200, 30, 30];
 const CRIMSON_PAPER = [253, 242, 242];
 
 /**
- * Floating bottom-right Crimson Bayer Dither error popup for runtime API/network failures.
- * Shows HTTP/error code, human-readable message, optional Retry button, and dismiss control.
+ * Floating Crimson Bayer Dither error popup for runtime API/network failures.
+ * Portaled to document.body so `position: fixed` always anchors to the true viewport
+ * (unaffected by view-transition transforms/filters on mobile).
  */
 export default function ErrorToast({ error, onRetry, onDismiss }) {
   const open = Boolean(error);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
       className={`bz-error-popup ${open ? 'bz-error-popup--open' : ''}`}
       role="alert"
@@ -31,7 +35,9 @@ export default function ErrorToast({ error, onRetry, onDismiss }) {
         <div className="bz-inactive-v2__body">
           <div className="bz-inactive-v2__head">
             <span className="bz-inactive__eyebrow">
-              <span>{error?.code || 'ERR'} · {error?.title || 'REQUEST FAILED'}</span>
+              <span>
+                {error?.code || 'ERR'} · {error?.title || 'REQUEST FAILED'}
+              </span>
             </span>
             <button
               type="button"
@@ -58,6 +64,7 @@ export default function ErrorToast({ error, onRetry, onDismiss }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
