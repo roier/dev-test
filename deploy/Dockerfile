@@ -19,6 +19,7 @@ RUN if [ -f package-lock.json ]; then \
     fi
 
 COPY client/index.html client/vite.config.js ./
+COPY client/public ./public
 COPY client/src ./src
 RUN npm run build
 
