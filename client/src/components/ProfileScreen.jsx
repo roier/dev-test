@@ -3,6 +3,7 @@ import SmartPumpLogo from './SmartPumpLogo.jsx';
 import UserAvatar from './UserAvatar.jsx';
 import BayerFooter from './BayerFooter.jsx';
 import ErrorToast from './ErrorToast.jsx';
+import DitherToastPill from './DitherToastPill.jsx';
 import AddressAutocomplete from './AddressAutocomplete.jsx';
 import CountryCodePicker from './CountryCodePicker.jsx';
 import EditorDitherCurtain from './EditorDitherCurtain.jsx';
@@ -596,17 +597,7 @@ export default function ProfileScreen({ user, onUserUpdated, onLogoutSuccess }) 
             </div>
           </div>
 
-          <div
-            className={`ac-collapse ac-toast-collapse ${showToast ? 'ac-collapse--open' : ''}`}
-            aria-hidden={!showToast}
-            data-testid="save-toast"
-          >
-            <div className="ac-collapse__inner ac-toast-collapse__inner">
-              <div className="ac-toast" role="status" aria-live="polite">
-                {saveToast}
-              </div>
-            </div>
-          </div>
+          <DitherToastPill open={showToast} message={saveToast} />
         </section>
 
         {/* Right / Bottom Details + Animated Edit Drawer */}
